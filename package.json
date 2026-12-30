@@ -1,0 +1,77 @@
+{
+  "name": "repdesk",
+  "version": "1.0.4",
+  "description": "Offline gym management",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build": "prisma generate && vite build",
+    "test": "node test.cjs",
+    "release": "npm run build && electron-builder --win nsis --x64",
+    "check": "tsc --noEmit",
+    "smoke": "node smoke.js"
+  },
+  "keywords": [],
+  "author": "REP DESK",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "electron": "^42.11.18",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.96.0",
+    "playwright": "^1.66.1",
+    "png-to-ico": "^3.0.2",
+    "prettier": "^3.10.3",
+    "prisma": "^6.19.3",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "@prisma/client": "^6.19.3"
+  },
+  "productName": "REP DESK",
+  "build": {
+    "appId": "com.repdesk.desktop",
+    "directories": {
+      "output": "release-1.0.4"
+    },
+    "files": [
+      "dist/**/*",
+      "*.cjs",
+      "!test.cjs",
+      "!setup.cjs",
+      "prisma/**/*",
+      "icon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "client",
+        "to": "client"
+      }
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "runAfterFinish": false
+    },
+    "electronDist": "node_modules/electron/dist",
+    "compression": "store"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  }
+}

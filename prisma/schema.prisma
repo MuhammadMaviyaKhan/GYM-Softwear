@@ -1,0 +1,111 @@
+generator client {
+ provider = "prisma-client-js"
+ output = "../client"
+}
+datasource db {
+ provider = "sqlite"
+ url = "file:./dev.db"
+}
+model users {
+ id Int @id @default(autoincrement())
+ name String @unique
+ hash String
+ role String
+ logs audit_logs[]
+}
+model members {
+ id Int @id @default(autoincrement())
+ name String
+ phone String
+ emergency String
+ address String
+ gender String
+ joined String
+ photo String
+ terms memberships[]
+ visits attendance[]
+ bills invoices[]
+ @@index([name])
+ @@index([phone])
+}
+model membership_plans {
+ id Int @id @default(autoincrement())
+ name String @unique
+ days Int
+ months Int
+ price Int
+ terms memberships[]
+}
+model memberships {
+ id Int @id @default(autoincrement())
+ memberId Int
+ member members @relation(fields:[memberId],references:[id])
+ planId Int
+ plan membership_plans @relation(fields:[planId],references:[id])
+ start String
+ expiry String
+ status String @default("Active")
+ bill invoices?
+ @@index([memberId,expiry])
+ @@index([expiry,status])
+ @@index([planId])
+}
+model attendance {
+ id Int @id @default(autoincrement())
+ memberId Int
+ member members @relation(fields:[memberId],references:[id])
+ entered String
+ left String?
+ @@index([entered])
+ @@index([memberId,left])
+}
+model invoices {
+ id Int @id @default(autoincrement())
+ memberId Int
+ member members @relation(fields:[memberId],references:[id])
+ termId Int? @unique
+ term memberships? @relation(fields:[termId],references:[id])
+ date String
+ description String
+ fee Int
+ admission Int
+ trainer Int
+ discount Int
+ total Int
+ receipts payments[]
+ @@index([memberId,date])
+ @@index([date])
+}
+model payments {
+ id Int @id @default(autoincrement())
+ invoiceId Int
+ invoice invoices @relation(fields:[invoiceId],references:[id])
+ date String
+ amount Int
+ method String
+ reference String
+ @@index([date])
+ @@index([invoiceId])
+}
+model expenses {
+ id Int @id @default(autoincrement())
+ date String
+ category String
+ detail String
+ amount Int
+ @@index([date])
+}
+model audit_logs {
+ id Int @id @default(autoincrement())
+ userId Int
+ user users @relation(fields:[userId],references:[id])
+ date String
+ action String
+ target String
+ @@index([date])
+ @@index([userId,date])
+}
+model settings {
+ key String @id
+ value String
+}
