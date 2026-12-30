@@ -97,21 +97,28 @@ const { _electron } = require("playwright"),
       await p.screenshot({ path: "overview.png" });
       await p.locator(".recent .link").first().click();
       await p.locator('.card img[src^="data:"]').waitFor();
-      await app.evaluate(({ shell, clipboard }) => {
+      await app.evaluate(({ shell, BrowserWindow }) => {
         shell.openExternal = async (url) => {
           global.testChat = url;
         };
-        clipboard.writeImage = (image) => {
-          global.testQR = image.getSize().width;
+        BrowserWindow.getAllWindows()[0].webContents.startDrag = ({ file }) => {
+          global.dragFile = file;
         };
       });
-      await click("Share QR on WhatsApp");
-      await p.getByText(/QR copied/).waitFor();
-      const share = await app.evaluate(() => [global.testChat, global.testQR]);
-      require("assert").deepStrictEqual(share, [
+      await click("Open WhatsApp");
+      await p.getByText(/Drag the QR into the WhatsApp chat/).waitFor();
+      require("assert").equal(
+        await app.evaluate(() => global.testChat),
         "https://wa.me/923001234567",
-        640,
-      ]);
+      );
+      await click("Save QR PNG");
+      await p.getByText(/QR saved/).waitFor();
+      const png = fs.readFileSync(path.join(dir, "RD-1.png"));
+      require("assert").equal(png.readUInt32BE(16), 640);
+      await p.locator(".dragqr").dispatchEvent("dragstart");
+      await new Promise((r) => setTimeout(r, 1000));
+      const dragFile = await app.evaluate(() => global.dragFile);
+      require("assert").deepStrictEqual(fs.readFileSync(dragFile), png);
       await p.keyboard.press("Escape");
       await p.locator("nav button").nth(5).click();
       await click("WhatsApp reminder");

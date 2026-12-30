@@ -36,6 +36,17 @@ else
           dialog.showErrorBox("Daily backup failed", e.message);
         }
       }, 3600000);
+      let dragDir;
+      app.on("will-quit", () => {
+        if (dragDir) {
+          try {
+            for (const name of fs.readdirSync(dragDir))
+              if (/^RD-[0-9]+[.]png$/.test(name))
+                fs.unlinkSync(path.join(dragDir, name));
+            fs.rmdirSync(dragDir);
+          } catch {}
+        }
+      });
       let queue = Promise.resolve();
       async function handle(a, p) {
         if (a === "state" || a === "reminder") {
@@ -62,27 +73,40 @@ else
           );
           return true;
         }
-        if (a === "whatsapp") {
+        if (["whatsapp", "dragQR", "saveQR"].includes(a)) {
           const { user, members } = await service.run("state");
           const member = user && members.find((m) => m.id === p.memberId);
           if (!member) throw Error("Sign in and select a member");
-          const url = require("./whatsapp.cjs")(member.phone);
+          if (a === "whatsapp") {
+            await require("electron").shell.openExternal(
+              require("./whatsapp.cjs")(member.phone),
+            );
+            return true;
+          }
           if (
             typeof p.png !== "string" ||
             p.png.length > 150000 ||
             !p.png.startsWith("data:image/png;base64,")
           )
             throw Error("Invalid QR image");
-          const { nativeImage, clipboard, shell } = require("electron");
+          const { nativeImage } = require("electron");
           const image = nativeImage.createFromDataURL(p.png);
           if (image.isEmpty()) throw Error("Could not copy QR");
-          clipboard.writeImage(image);
-          try {
-            await shell.openExternal(url);
-          } catch {
-            throw Error(
-              "QR copied. Open WhatsApp manually and paste into the member chat.",
+          const name = "RD-" + member.id + ".png";
+          if (a === "saveQR") {
+            const { filePath } = await dialog.showSaveDialog(win, {
+              defaultPath: name,
+              filters: [{ name: "QR image", extensions: ["png"] }],
+            });
+            if (!filePath) return false;
+            fs.writeFileSync(filePath, image.toPNG());
+          } else {
+            dragDir ??= fs.mkdtempSync(
+              path.join(app.getPath("temp"), "repdesk-qr-"),
             );
+            const file = path.join(dragDir, name);
+            fs.writeFileSync(file, image.toPNG());
+            wc.startDrag({ file, icon: image.resize({ width: 64 }) });
           }
           return true;
         }

@@ -1,6 +1,6 @@
 {
   "name": "repdesk",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Offline gym management",
   "main": "main.cjs",
   "scripts": {
@@ -42,7 +42,7 @@
   "build": {
     "appId": "com.repdesk.desktop",
     "directories": {
-      "output": "release-1.0.4"
+      "output": "release-1.0.5"
     },
     "files": [
       "dist/**/*",

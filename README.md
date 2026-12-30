@@ -2,7 +2,7 @@
 
 ## Installation
 
-Double-click **release-1.0.4 / REP DESK Setup 1.0.4.exe**. This is an unsigned per-user NSIS installer. Windows may display a publisher warning. Verify the source and checksum before running. Open REP DESK from its desktop shortcut. No separate database or Node installation is needed. Remove through Windows Installed Apps. Back up first, including before updates.
+Double-click **release-1.0.5 / REP DESK Setup 1.0.5.exe**. This is an unsigned per-user NSIS installer. Windows may display a publisher warning. Verify the source and checksum before running. Open REP DESK from its desktop shortcut. No separate database or Node installation is needed. Remove through Windows Installed Apps. Back up first, including before updates.
 
 ## Start a gym
 
@@ -45,6 +45,6 @@ The React pages are in pages/. Shared forms and state are in app.tsx. The isolat
 The lockfile pins resolved versions. Run npm outdated and npm audit regularly. The included Dependabot configuration requests weekly reviews when hosted on GitHub with Dependabot enabled. Apply major upgrades only after retesting the native runtime, migration and installer.
 
 
-Open a member and choose Share QR on WhatsApp. The image replaces clipboard contents. Verify the chat number, paste with Ctrl+V and send. WhatsApp requires internet and sign-in. Use 03XXXXXXXXX for Pakistan or an international number with +country code.
+Open WhatsApp from a member profile. Drag QR into the chat and press Send, or use Save QR PNG and attach that file. WhatsApp requires internet and sign-in. Use 03XXXXXXXXX for Pakistan or an international number with +country code.
 
 Dues shows a WhatsApp reminder per member with an outstanding balance or active membership expiring today through the next six days. A balance takes priority. Review the preview and number, click WhatsApp reminder, then press Send in WhatsApp. No automated delivery.

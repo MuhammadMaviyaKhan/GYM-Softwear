@@ -507,3 +507,13 @@ article {
   background: #08784e;
   color: white;
 }
+
+.share-qr .dragqr {
+  cursor: grab;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px dashed var(--muted);
+}
+.share-qr {
+  flex-wrap: wrap;
+}

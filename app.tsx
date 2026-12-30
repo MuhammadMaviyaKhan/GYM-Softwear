@@ -131,7 +131,8 @@ function useDesk() {
     pick(x);
     image(x.photo || "");
     show(title);
-    if (title === "Member") QRCode.toDataURL(rd(x.id)).then(code);
+    if (title === "Member")
+      QRCode.toDataURL(rd(x.id), { width: 640, margin: 4 }).then(code);
   }
   useEffect(() => {
     refresh().catch((e) => toast(e.message));
@@ -168,18 +169,17 @@ function useDesk() {
     lock.current = true;
     wait(true);
     try {
-      if (a === "whatsapp")
-        p.png = await QRCode.toDataURL(rd(p.memberId), {
-          width: 640,
-          margin: 4,
-        });
       const r = await api(a, p);
+      if (a === "saveQR" || a === "dragQR") {
+        if (a === "saveQR" && r) toast("QR saved. Attach the PNG in WhatsApp.");
+        return;
+      }
       if (a === "reminder") {
         toast("Review the WhatsApp message and press Send.");
         return;
       }
       if (a === "whatsapp") {
-        toast("QR copied. Paste in WhatsApp with Ctrl+V, then send.");
+        toast("Drag the QR into the WhatsApp chat, then press Send.");
         return;
       }
       if (r === false) return;
@@ -925,12 +925,36 @@ function useDesk() {
                         disabled={busy}
                         onClick={() => act("whatsapp", { memberId: m.id })}
                       >
-                        Share QR on WhatsApp
+                        Open WhatsApp
                       </button>
-                      <span>
-                        Copies QR and opens chat. Press Ctrl+V, then Send.
-                      </span>
+                      <button
+                        className="dragqr"
+                        draggable
+                        onDragStart={(e) => {
+                          e.preventDefault();
+                          act("dragQR", { memberId: m.id, png: qr });
+                        }}
+                        onClick={() =>
+                          toast(
+                            "Hold the mouse button and drag this QR into WhatsApp.",
+                          )
+                        }
+                      >
+                        {" "}
+                        <img draggable={false} width="40" src={qr} /> Drag QR
+                      </button>
+                      <button
+                        onClick={() =>
+                          act("saveQR", { memberId: m.id, png: qr })
+                        }
+                      >
+                        Save QR PNG
+                      </button>
                     </div>
+                    <p>
+                      Open the chat, drag the QR into WhatsApp and press Send.
+                      Or attach the saved PNG.
+                    </p>
                     <p>
                       {m.phone} · {m.gender} · Joined {m.joined}
                     </p>
